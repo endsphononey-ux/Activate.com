@@ -257,15 +257,24 @@ async function handleAuth() {
     } else {
 
       const {data, error} =
-        await supabaseClient.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              full_name: fullName
-            }
-          }
-        });
+        await 
+const { data, error } = await supabaseClient.auth.signUp({
+  email,
+  password,
+  options: {
+    emailRedirectTo: "https://endsphononey-ux.github.io/Activate.com/",
+    data: {
+      full_name: fullName
+    }
+  }
+});
+
+if (error) {
+  alert(error.message);
+} else {
+  alert("Registration successful! Please check your email to confirm your account.");
+}
+
 
       if (error) throw error;
 
