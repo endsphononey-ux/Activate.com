@@ -12,9 +12,9 @@
 * {box-sizing:border-box;margin:0;padding:0}
 
 body {
-  background:#080808;
-  color:#fff;
-  font-family:Arial,sans-serif;
+  background: #ffffff;
+  color: #111111;
+  font-family: Arial, sans-serif;
 }
 
 header {
@@ -26,15 +26,28 @@ header {
 }
 
 .logo {
-  color:#d6ad55;
-  font-size:27px;
-  font-weight:bold;
+  color: #111111;
+  font-size: 27px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-icon {
+  color: #d6ad55;
+  font-size: 34px;
 }
 
 nav a {
-  color:white;
-  text-decoration:none;
-  margin-left:20px;
+  color: #111111;
+  text-decoration: none;
+  margin-left: 20px;
+  font-weight: 600;
+}
+
+nav a:hover {
+  color: #d6ad55;
 }
 
 .hero {
@@ -124,7 +137,10 @@ footer {
 <body>
 
 <header>
-  <div class="logo">ACTIVATE.COM</div>
+  <div class="logo">
+  <span class="card-icon">▰</span>
+  ACTIVATE.COM
+</div>
   <nav>
     <a href="#home">Home</a>
     <a href="#account">My Account</a>
