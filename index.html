@@ -18,13 +18,13 @@ body {
 }
 
 header {
-  padding:25px 7%;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  border-bottom:1px solid #302817;
+  padding: 25px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e5d5ad;
+  background: #ffffff;
 }
-
 .logo {
   color: #111111;
   font-size: 27px;
@@ -56,24 +56,26 @@ nav a:hover {
 }
 
 .hero h1 {
-  font-size:42px;
-  color:#e2bd70;
-  margin-bottom:20px;
+  font-size: 42px;
+  color: #111111;
+  margin-bottom: 20px;
 }
 
 .hero p {
-  color:#bbb;
-  font-size:17px;
-  line-height:1.7;
+  color: #555555;
+  font-size: 17px;
+  line-height: 1.7;
 }
 
 .card {
-  max-width:430px;
-  margin:35px auto;
-  padding:30px;
-  background:#141414;
-  border:1px solid #8d713d;
-  border-radius:15px;
+  max-width: 430px;
+  margin: 35px auto;
+  padding: 30px;
+  background: #ffffff;
+  color: #111111;
+  border: 1px solid #d6ad55;
+  border-radius: 15px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.08);
 }
 
 .card h2 {
@@ -83,27 +85,33 @@ nav a:hover {
 }
 
 input {
-  width:100%;
-  padding:15px;
-  margin:9px 0;
-  border:1px solid #55452a;
-  border-radius:7px;
-  background:#090909;
-  color:white;
-  font-size:15px;
+  width: 100%;
+  padding: 15px;
+  margin: 9px 0;
+  border: 1px solid #d6ad55;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #111111;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+input::placeholder {
+  color: #777777;
 }
 
 button {
-  width:100%;
-  padding:15px;
-  margin-top:13px;
-  background:linear-gradient(90deg,#a77b2c,#e5c477);
-  border:0;
-  border-radius:7px;
-  color:#080808;
-  font-size:16px;
-  font-weight:bold;
-  cursor:pointer;
+  width: 100%;
+  padding: 15px;
+  margin-top: 13px;
+  background: linear-gradient(90deg, #b8862f, #e5c477);
+  border: none;
+  border-radius: 7px;
+  color: #111111;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(184, 134, 47, 0.2);
 }
 
 .switch {
@@ -126,10 +134,11 @@ button {
 }
 
 footer {
-  text-align:center;
-  padding:30px;
-  color:#777;
-  border-top:1px solid #302817;
+  text-align: center;
+  padding: 30px;
+  color: #777777;
+  border-top: 1px solid #e5d5ad;
+  background: #ffffff;
 }
 </style>
 </head>
