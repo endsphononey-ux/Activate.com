@@ -2,432 +2,752 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Horseful Bank | Customer Dashboard</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horseful Bank | Customer Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <style>
-    :root {
-      --red: #b51224;
-      --dark-red: #850d1a;
-      --black: #151515;
-      --white: #ffffff;
-      --muted: #777777;
-      --background: #f4f4f5;
-      --border: #e8e8e8;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, Helvetica, sans-serif;
-      background: var(--background);
-      color: var(--black);
-    }
-
-    button, input, select {
-      font: inherit;
-    }
-
-    .sidebar {
-      position: fixed;
-      inset: 0 auto 0 0;
-      width: 245px;
-      background: var(--black);
-      color: white;
-      padding: 28px 18px;
-      z-index: 5;
-    }
-
-    .brand {
-      font-size: 23px;
-      font-weight: 800;
-      margin: 5px 8px 38px;
-      letter-spacing: -.7px;
-    }
-
-    .brand span { color: #ef4052; }
-
-    .nav-label {
-      color: #999;
-      font-size: 11px;
-      letter-spacing: 1.5px;
-      margin: 25px 10px 12px;
-    }
-
-    .nav a {
-      display: block;
-      color: #ddd;
-      text-decoration: none;
-      padding: 13px 12px;
-      margin: 5px 0;
-      border-radius: 8px;
-      font-size: 14px;
-    }
-
-    .nav a:hover, .nav a.active {
-      background: var(--red);
-      color: white;
-    }
-
-    .main {
-      margin-left: 245px;
-      padding: 25px 32px 50px;
-    }
-
-    .topbar {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 17px 22px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
-    .topbar strong { font-size: 14px; }
-    .topbar small { color: var(--muted); }
-
-    .profile {
-      background: var(--black);
-      color: white;
-      padding: 25px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      gap: 17px;
-      margin-bottom: 22px;
-    }
-
-    .avatar {
-      width: 55px;
-      height: 55px;
-      border-radius: 50%;
-      background: var(--red);
-      display: grid;
-      place-items: center;
-      font-size: 20px;
-      font-weight: bold;
-      flex-shrink: 0;
-    }
-
-    .profile h2 { margin: 0 0 6px; font-size: 20px; }
-    .profile p { margin: 0; color: #ccc; font-size: 13px; }
-
-    .section {
-      scroll-margin-top: 20px;
-      margin-bottom: 24px;
-    }
-
-    .section-title {
-      font-size: 19px;
-      margin: 0 0 14px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .panel {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 22px;
-      min-width: 0;
-    }
-
-    .balance-card {
-      background: var(--red);
-      color: white;
-      border: none;
-    }
-
-    .balance-card .amount {
-      font-size: 32px;
-      font-weight: 800;
-      margin: 13px 0 17px;
-    }
-
-    .small-label {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .balance-card .small-label { color: #ffe1e4; }
-
-    .debit-card {
-      background: linear-gradient(135deg, #171717, #383838);
-      border: 1px solid #555;
-      color: white;
-      border-radius: 13px;
-      padding: 22px;
-      min-height: 185px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .card-brand {
-      font-size: 18px;
-      font-weight: bold;
-    }
-
-    .card-number {
-      letter-spacing: 3px;
-      font-size: 17px;
-      margin-top: 25px;
-    }
-
-    .status {
-      display: inline-block;
-      padding: 6px 10px;
-      border-radius: 20px;
-      font-size: 11px;
-      background: #fff0f0;
-      color: #a30e1d;
-      font-weight: bold;
-    }
-
-    .btn {
-      display: inline-block;
-      border: none;
-      border-radius: 7px;
-      background: var(--red);
-      color: white;
-      padding: 12px 17px;
-      font-weight: bold;
-      font-size: 13px;
-      text-decoration: none;
-      cursor: pointer;
-      margin-top: 14px;
-    }
-
-    .btn:hover { background: var(--dark-red); }
-
-    .btn-secondary { background: var(--black); }
-    .btn-secondary:hover { background: #333; }
-
-    .form-group { margin: 14px 0; }
-
-    .form-group label {
-      display: block;
-      font-size: 13px;
-      font-weight: bold;
-      margin-bottom: 7px;
-    }
-
-    .form-group input, .form-group select {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #ddd;
-      border-radius: 7px;
-      background: white;
-      outline: none;
-    }
-
-    .form-group input:focus,
-    .form-group select:focus {
-      border-color: var(--red);
-    }
-
-    .message {
-      display: none;
-      padding: 13px;
-      margin-top: 14px;
-      border-radius: 8px;
-      background: #fff0f0;
-      color: #9b1020;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .info-row {
-      padding: 13px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 14px;
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .info-row:last-child { border-bottom: none; }
-
-    .info-row span:first-child { color: var(--muted); }
-
-    footer {
-      color: #888;
-      text-align: center;
-      font-size: 12px;
-      padding: 20px 0;
-    }
-
-    @media(max-width: 800px) {
-      .sidebar {
-        position: relative;
-        width: 100%;
-        padding: 17px;
-      }
-
-      .brand { margin: 4px 5px 15px; }
-
-      .nav {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px;
-      }
-
-      .nav-label { display: none; }
-
-      .nav a {
-        padding: 10px;
-        font-size: 12px;
-      }
-
-      .main {
-        margin-left: 0;
-        padding: 17px;
-      }
-
-      .grid { grid-template-columns: 1fr; }
-      .topbar { padding: 14px; }
-      .balance-card .amount { font-size: 28px; }
-    }
-  </style>
+<style>
+:root {
+  --red:#b51224;
+  --dark-red:#850d1a;
+  --black:#151515;
+  --white:#fff;
+  --muted:#777;
+  --background:#f4f4f5;
+  --border:#e8e8e8;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--background);
+  color:var(--black);
+}
+button,input,select,textarea {font:inherit}
+.sidebar {
+  position:fixed;
+  inset:0 auto 0 0;
+  width:245px;
+  background:var(--black);
+  color:white;
+  padding:28px 18px;
+  z-index:5;
+}
+.brand {
+  font-size:23px;
+  font-weight:800;
+  margin:5px 8px 38px;
+  letter-spacing:-.7px;
+}
+.brand span {color:#ef4052}
+.nav-label {
+  color:#999;
+  font-size:11px;
+  letter-spacing:1.5px;
+  margin:25px 10px 12px;
+}
+.nav a {
+  display:block;
+  color:#ddd;
+  text-decoration:none;
+  padding:13px 12px;
+  margin:5px 0;
+  border-radius:8px;
+  font-size:14px;
+}
+.nav a:hover,.nav a.active {
+  background:var(--red);
+  color:white;
+}
+.main {
+  margin-left:245px;
+  padding:25px 32px 50px;
+}
+.topbar {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:17px 22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:24px;
+}
+.topbar strong {font-size:14px}
+.topbar small {color:var(--muted)}
+.profile {
+  background:var(--black);
+  color:white;
+  padding:25px;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  gap:17px;
+  margin-bottom:22px;
+}
+.avatar {
+  width:55px;
+  height:55px;
+  border-radius:50%;
+  background:var(--red);
+  display:grid;
+  place-items:center;
+  font-size:20px;
+  font-weight:bold;
+  flex-shrink:0;
+}
+.profile h2 {margin:0 0 6px;font-size:20px}
+.profile p {margin:0;color:#ccc;font-size:13px}
+.section {
+  scroll-margin-top:20px;
+  margin-bottom:24px;
+}
+.section-title {font-size:19px;margin:0 0 14px}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+}
+.panel {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:22px;
+  min-width:0;
+}
+.balance-card {
+  background:var(--red);
+  color:white;
+  border:none;
+}
+.balance-card .amount {
+  font-size:32px;
+  font-weight:800;
+  margin:13px 0 17px;
+}
+.small-label {font-size:12px;color:var(--muted)}
+.balance-card .small-label {color:#ffe1e4}
+.debit-card {
+  background:linear-gradient(135deg,#171717,#383838);
+  border:1px solid #555;
+  color:white;
+  border-radius:13px;
+  padding:22px;
+  min-height:185px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.card-brand {font-size:18px;font-weight:bold}
+.card-number {
+  letter-spacing:3px;
+  font-size:17px;
+  margin-top:25px;
+}
+.status {
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:20px;
+  font-size:11px;
+  background:#fff0f0;
+  color:#a30e1d;
+  font-weight:bold;
+}
+.btn {
+  display:inline-block;
+  border:none;
+  border-radius:7px;
+  background:var(--red);
+  color:white;
+  padding:12px 17px;
+  font-weight:bold;
+  font-size:13px;
+  text-decoration:none;
+  cursor:pointer;
+  margin-top:14px;
+}
+.btn:hover {background:var(--dark-red)}
+.btn-secondary {background:var(--black)}
+.btn-secondary:hover {background:#333}
+.form-group {margin:14px 0}
+.form-group label {
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin-bottom:7px;
+}
+.form-group input,.form-group select,.form-group textarea {
+  width:100%;
+  padding:12px;
+  border:1px solid #ddd;
+  border-radius:7px;
+  background:white;
+  outline:none;
+}
+.form-group textarea {
+  min-height:85px;
+  resize:vertical;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color:var(--red);
+}
+.message {
+  display:none;
+  padding:13px;
+  margin-top:14px;
+  border-radius:8px;
+  background:#fff0f0;
+  color:#9b1020;
+  font-size:13px;
+  line-height:1.5;
+}
+.info-row {
+  padding:13px 0;
+  border-bottom:1px solid var(--border);
+  font-size:14px;
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+}
+.info-row:last-child {border-bottom:none}
+.info-row span:first-child {color:var(--muted)}
+.notice {
+  background:#fff8e8;
+  border:1px solid #f0dfb4;
+  color:#684d15;
+  border-radius:8px;
+  padding:12px;
+  font-size:12px;
+  line-height:1.6;
+  margin-top:14px;
+}
+footer {
+  color:#888;
+  text-align:center;
+  font-size:12px;
+  padding:20px 0;
+}
+@media(max-width:800px) {
+  .sidebar {
+    position:relative;
+    width:100%;
+    padding:17px;
+  }
+  .brand {margin:4px 5px 15px}
+  .nav {display:flex;flex-wrap:wrap;gap:4px}
+  .nav-label {display:none}
+  .nav a {padding:10px;font-size:12px}
+  .main {margin-left:0;padding:17px}
+  .grid {grid-template-columns:1fr}
+  .topbar {padding:14px}
+  .balance-card .amount {font-size:28px}
+}
+</style>
 </head>
 
 <body>
 
-  <aside class="sidebar">
-    <div class="brand"><span>♞</span> HORSEFUL BANK</div>
+<aside class="sidebar">
+  <div class="brand"><span>♞</span> HORSEFUL BANK</div>
+  <div class="nav-label">MAIN MENU</div>
 
-    <div class="nav-label">MAIN MENU</div>
+  <nav class="nav">
+    <a class="active" href="#dashboard">Dashboard</a>
+    <a href="#mycard">My Card</a>
+    <a href="#ordercard">Order a Card</a>
+    <a href="#wire">Wire Transfer</a>
+    <a href="#transactions">Transactions</a>
+    <a href="#settings">Account Settings</a>
+    <a href="#support">Support</a>
+    <a href="#" id="logoutBtn">Logout</a>
+  </nav>
+</aside>
 
-    <nav class="nav">
-      <a class="active" href="#dashboard">Dashboard</a>
-      <a href="#mycard">My Card</a>
-      <a href="#wire">Wire Transfer</a>
-      <a href="#transactions">Transactions</a>
-      <a href="#settings">Account Settings</a>
-      <a href="#support">Support</a>
-      <a href="#" id="logoutBtn">Logout</a>
-    </nav>
-  </aside>
+<main class="main" id="dashboard">
 
-  <main class="main" id="dashboard">
+<header class="topbar">
+  <div>
+    <strong>HORSEFUL BANK</strong><br>
+    <small>Customer Account Portal</small>
+  </div>
+  <small id="accountStatus">Customer Portal</small>
+</header>
 
-    <header class="topbar">
-      <div>
-        <strong>HORSEFUL BANK</strong><br>
-        <small>Customer Account Portal</small>
+<section class="profile">
+  <div class="avatar" id="avatar">C</div>
+  <div>
+    <h2 id="customerName">Loading customer...</h2>
+    <p id="customerEmail">Loading email...</p>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">Account Overview</h2>
+
+  <div class="grid">
+    <div class="panel balance-card">
+      <div class="small-label">Account Balance</div>
+      <div class="amount">$133,326.09</div>
+      <span class="status">VERIFICATION PENDING</span>
+    </div>
+
+    <div class="panel">
+      <h3>Account Information</h3>
+      <div class="info-row">
+        <span>Account holder</span>
+        <strong id="accountName">Customer</strong>
       </div>
-      <small id="accountStatus">Customer Portal</small>
-    </header>
-
-    <section class="profile">
-      <div class="avatar" id="avatar">C</div>
-      <div>
-        <h2 id="customerName">Loading customer...</h2>
-        <p id="customerEmail">Loading email...</p>
+      <div class="info-row">
+        <span>Email</span>
+        <strong id="accountEmail">—</strong>
       </div>
-    </section>
-
-    <section class="section">
-      <h2 class="section-title">Account Overview</h2>
-
-      <div class="grid">
-        <div class="panel balance-card">
-          <div class="small-label">Account Balance</div>
-          <div class="amount">$133,326.09</div>
-          <span class="status">VERIFICATION PENDING</span>
-        </div>
-
-        <div class="panel">
-          <h3>Account Information</h3>
-
-          <div class="info-row">
-            <span>Account holder</span>
-            <strong id="accountName">Customer</strong>
-          </div>
-
-          <div class="info-row">
-            <span>Email</span>
-            <strong id="accountEmail">—</strong>
-          </div>
-
-          <div class="info-row">
-            <span>Card status</span>
-            <strong>Not activated</strong>
-          </div>
-
-          <div class="info-row">
-            <span>Portal status</span>
-            <strong>Customer Portal</strong>
-          </div>
-        </div>
+      <div class="info-row">
+        <span>Card status</span>
+        <strong>Not activated</strong>
       </div>
-    </section>
+      <div class="info-row">
+        <span>Portal status</span>
+        <strong>Customer Portal</strong>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <section class="section" id="mycard">
-      <h2 class="section-title">My Debit Card</h2>
+<section class="section" id="mycard">
+  <h2 class="section-title">My Debit Card</h2>
 
-      <div class="grid">
-        <div class="panel">
-          <div class="debit-card">
-            <div class="card-brand">♞ HORSEFUL BANK</div>
-            <div>
-              <div class="card-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; ••••</div>
-              <div style="margin-top:18px;font-size:12px;color:#ddd">
-                HORSEFUL DEBIT CARD
-              </div>
-            </div>
+  <div class="grid">
+    <div class="panel">
+      <div class="debit-card">
+        <div class="card-brand">♞ HORSEFUL BANK</div>
+        <div>
+          <div class="card-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; ••••</div>
+          <div style="margin-top:18px;font-size:12px;color:#ddd">
+            HORSEFUL DEBIT CARD
           </div>
         </div>
-
-        <div class="panel">
-          <h3>Card Activation</h3>
-          <p class="small-label">Your card is currently not activated.</p>
-          <span class="status">NOT ACTIVATED</span>
-
-          <p style="font-size:13px;line-height:1.6">
-            Contact support by email for information about the card activation process.
-          </p>
-
-          <a class="btn"
-             href="mailto:Horsefulbanksupport@gmail.com?subject=Horseful%20Bank%20Debit%20Card%20Activation%20Request&body=Good%20morning%2C%20I%27m%20here%20to%20activate%20my%20Horseful%20Bank%20debit%20card.%20Please%20guide%20me%20through%20the%20activation%20process.">
-            Activate My Card
-          </a>
-        </div>
       </div>
-    </section>
+    </div>
 
-    <section class="section" id="wire">
-      <h2 class="section-title">Wire Transfer Request</h2>
+    <div class="panel">
+      <h3>Card Activation</h3>
+      <p class="small-label">Your card is currently not activated.</p>
+      <span class="status">NOT ACTIVATED</span>
+      <p style="font-size:13px;line-height:1.6">
+        Contact support by email for information about the card activation process.
+      </p>
+      <a class="btn"
+        href="mailto:Horsefulbanksupport@gmail.com?subject=Horseful%20Bank%20Debit%20Card%20Activation%20Request&body=Good%20morning%2C%20I%27m%20here%20to%20ask%20about%20the%20card%20activation%20process.">
+        Contact Card Support
+      </a>
+    </div>
+  </div>
+</section>
 
-      <div class="panel">
-        <p class="small-label">
-          Select a recipient's financial institution and enter the request details.
-          This form does not initiate a transfer or move funds.
-        </p>
+<!-- NEW DEBIT CARD REQUEST SECTION -->
+<section class="section" id="ordercard">
+  <h2 class="section-title">Order a Debit Card</h2>
 
-        <form id="wireForm">
-          <div class="form-group">
-            <label for="bankName">Recipient's Bank / Financial Service</label>
+  <div class="panel">
+    <h3>Debit Card Request Form</h3>
+    <p class="small-label">
+      Enter your contact details and select the card type you are requesting.
+    </p>
 
-            <select id="bankName" required>
-              <option value="">Select an institution</option>
+    <form id="cardOrderForm">
 
-              <optgroup label="US Banks">
-                <option>Chase</option>
-                <option>Bank of America</option>
-                <option>Wells Fargo</option>
-                <option>Citibank</option>
-                <option>U.S. Bank</option>
+      <div class="form-group">
+        <label for="orderName">Account Holder's Full Name</label>
+        <input
+          id="orderName"
+          type="text"
+          placeholder="Enter your full name"
+          autocomplete="name"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="orderAddress">House Address</label>
+        <textarea
+          id="orderAddress"
+          placeholder="Enter your complete house address"
+          autocomplete="street-address"
+          required
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="orderEmail">Email Address</label>
+        <input
+          id="orderEmail"
+          type="email"
+          placeholder="Enter your email address"
+          autocomplete="email"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="cardType">Select Card Type</label>
+        <select id="cardType" required>
+          <option value="">Choose a card type</option>
+          <option value="Standard Debit Card">Standard Debit Card</option>
+          <option value="Premium Debit Card">Premium Debit Card</option>
+          <option value="Other - Please discuss with support">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="otherCardGroup" style="display:none">
+        <label for="otherCard">Describe your card request</label>
+        <input
+          id="otherCard"
+          type="text"
+          placeholder="Describe the card you are requesting"
+        >
+      </div>
+
+      <div class="notice">
+        Submitting this request opens your email application. Review the
+        information before sending. This is a request only and does not
+        confirm card approval, issuance, or delivery. Any card issuance
+        is subject to verification and approval by an authorized card issuer.
+      </div>
+
+      <button class="btn" type="submit">
+        ORDER DEBIT CARD
+      </button>
+
+      <div class="message" id="cardOrderMessage" role="alert"></div>
+    </form>
+  </div>
+</section>
+
+<section class="section" id="wire">
+  <h2 class="section-title">Wire Transfer Request</h2>
+
+  <div class="panel">
+    <p class="small-label">
+      Select a recipient's financial institution and enter the request details.
+      This form does not initiate a transfer or move funds.
+    </p>
+
+    <form id="wireForm">
+      <div class="form-group">
+        <label for="bankName">Recipient's Bank / Financial Service</label>
+        <select id="bankName" required>
+          <option value="">Select an institution</option>
+          <optgroup label="US Banks">
+            <option>Chase</option>
+            <option>Bank of America</option>
+            <option>Wells Fargo</option>
+            <option>Citibank</option>
+            <option>U.S. Bank</option>
+            <option>PNC Bank</option>
+            <option>Truist Bank</option>
+            <option>Capital One</option>
+            <option>TD Bank</option>
+            <option>Fifth Third Bank</option>
+            <option>Regions Bank</option>
+            <option>Ally Bank</option>
+            <option>SoFi Bank</option>
+            <option>Tucson Federal Credit Union (TFCU)</option>
+          </optgroup>
+          <optgroup label="Other Financial Services">
+            <option>Chime</option>
+            <option>Cash App</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="recipientName">Recipient / Account Name</label>
+        <input id="recipientName" type="text"
+          placeholder="Enter recipient name" required>
+      </div>
+
+      <div class="form-group">
+        <label for="transferAmount">Requested Amount (USD)</label>
+        <input id="transferAmount" type="number"
+          min="1" step="0.01" placeholder="Enter amount" required>
+      </div>
+
+      <div class="form-group">
+        <label for="transferPurpose">Purpose of Transfer</label>
+        <input id="transferPurpose" type="text"
+          placeholder="Enter transfer purpose" required>
+      </div>
+
+      <button class="btn" type="submit">Send Request</button>
+    </form>
+
+    <div class="message" id="wireMessage" role="alert">
+      <strong>Wire transfer unavailable</strong><br>
+      Wire transfers are currently unavailable. No transfer has been
+      attempted or submitted, and no funds have been moved.
+      Contact
+      <a href="mailto:Horsefulbanksupport@gmail.com">
+        Horsefulbanksupport@gmail.com
+      </a>.
+    </div>
+  </div>
+</section>
+
+<section class="section" id="transactions">
+  <h2 class="section-title">Transaction History</h2>
+  <div class="panel">
+    <p style="font-weight:bold">No verified transactions available.</p>
+    <p class="small-label">
+      Transaction history will only be displayed when connected to a
+      verified financial service provider.
+    </p>
+  </div>
+</section>
+
+<section class="section" id="settings">
+  <h2 class="section-title">Account Settings</h2>
+
+  <div class="grid">
+    <div class="panel">
+      <h3>Personal Profile</h3>
+      <div class="info-row">
+        <span>Full name</span>
+        <strong id="settingsName">Customer</strong>
+      </div>
+      <div class="info-row">
+        <span>Registered email</span>
+        <strong id="settingsEmail">—</strong>
+      </div>
+      <p class="small-label">
+        Email address changes require support approval.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>Security</h3>
+      <p class="small-label">
+        Update your account password using your signed-in session.
+      </p>
+
+      <form id="passwordForm">
+        <div class="form-group">
+          <label for="newPassword">New Password</label>
+          <input id="newPassword" type="password"
+            minlength="8" placeholder="At least 8 characters" required>
+        </div>
+        <div class="form-group">
+          <label for="confirmPassword">Confirm New Password</label>
+          <input id="confirmPassword" type="password"
+            minlength="8" placeholder="Confirm new password" required>
+        </div>
+        <button class="btn" type="submit">Update Password</button>
+      </form>
+
+      <div class="message" id="passwordMessage" role="alert"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Preferences</h3>
+      <div class="info-row">
+        <span>Display currency</span>
+        <strong>USD ($)</strong>
+      </div>
+      <div class="info-row">
+        <span>Portal language</span>
+        <strong>English</strong>
+      </div>
+      <p class="small-label">
+        Preference changes are not currently connected to a saved settings service.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>Card Controls</h3>
+      <p class="small-label">
+        Card controls will become available when a real card provider is connected.
+      </p>
+      <span class="status">NOT CONNECTED</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="support">
+  <h2 class="section-title">Customer Support</h2>
+  <div class="panel">
+    <h3>How can we help?</h3>
+    <p class="small-label">
+      Contact support for questions about your account, card requests,
+      or unavailable services.
+    </p>
+    <p><strong>Horsefulbanksupport@gmail.com</strong></p>
+    <a class="btn"
+      href="mailto:Horsefulbanksupport@gmail.com?subject=Horseful%20Bank%20Customer%20Support">
+      Contact Support
+    </a>
+  </div>
+</section>
+
+<footer>Horseful Bank Customer Portal</footer>
+</main>
+
+<script>
+const SUPABASE_URL =
+"https://ovjanlxvuwgyhdmfxhkr.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_W74AGKJJxiijURyXno3HeQ_LFgoNybw";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function loadDashboard() {
+  const {data,error} = await client.auth.getUser();
+
+  if (error || !data.user) {
+    window.location.href = "index.html";
+    return;
+  }
+
+  const user = data.user;
+  const name = user.user_metadata?.full_name || "Customer";
+  const email = user.email || "";
+
+  document.getElementById("customerName").textContent = name;
+  document.getElementById("customerEmail").textContent = email;
+  document.getElementById("accountName").textContent = name;
+  document.getElementById("accountEmail").textContent = email;
+  document.getElementById("settingsName").textContent = name;
+  document.getElementById("settingsEmail").textContent = email;
+
+  // Pre-fill card request details from the signed-in profile.
+  document.getElementById("orderName").value = name;
+  document.getElementById("orderEmail").value = email;
+
+  const initials = name.trim()
+    .split(/\s+/)
+    .map(part => part[0])
+    .join("")
+    .substring(0,2)
+    .toUpperCase();
+
+  document.getElementById("avatar").textContent = initials || "C";
+}
+
+// Show the extra description field when Other is selected.
+document.getElementById("cardType").addEventListener(
+  "change",
+  function() {
+    const isOther = this.value.startsWith("Other");
+    document.getElementById("otherCardGroup").style.display =
+      isOther ? "block" : "none";
+
+    document.getElementById("otherCard").required = isOther;
+  }
+);
+
+// Prepare the card request email.
+document.getElementById("cardOrderForm").addEventListener(
+  "submit",
+  function(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("orderName").value.trim();
+    const address = document.getElementById("orderAddress").value.trim();
+    const email = document.getElementById("orderEmail").value.trim();
+    const cardType = document.getElementById("cardType").value;
+    const otherCard = document.getElementById("otherCard").value.trim();
+    const message = document.getElementById("cardOrderMessage");
+
+    if (!name || !address || !email || !cardType) {
+      message.style.display = "block";
+      message.textContent = "Please complete all required fields.";
+      return;
+    }
+
+    if (cardType.startsWith("Other") && !otherCard) {
+      message.style.display = "block";
+      message.textContent = "Please describe your card request.";
+      return;
+    }
+
+    const selectedCard = cardType.startsWith("Other")
+      ? "Other: " + otherCard
+      : cardType;
+
+    const subject = "Horseful Bank Debit Card Request";
+
+    const body =
+`Hello Horseful Bank Support,
+
+I would like to submit a debit card request.
+
+Account holder name: ${name}
+House address: ${address}
+Email address: ${email}
+Requested card type: ${selectedCard}
+
+I understand that this is a request only and that any card issuance is subject to verification and approval by an authorized card issuer.
+
+Thank you.`;
+
+    const mailto =
+      "mailto:Horsefulbanksupport@gmail.com" +
+      "?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(body);
+
+    message.style.display = "block";
+    message.textContent =
+      "Your email application should open with your request prepared. Please review the details and press Send.";
+
+    window.location.href = mailto;
+  }
+);
+
+document.getElementById("logoutBtn").addEventListener(
+  "click",
+  async function(event) {
+    event.preventDefault();
+
+    const {error} = await client.auth.signOut();
+
+    if (error) {
+      alert("Unable to log out. Please try again.");
+      return;
+    }
+
+    window.location.href = "index.html";
+  }
+);
+
+document.getElementById("wireForm").addEventListener(
+  "submit",
+  function(event) {
+    event.preventDefault();
+
+    const message = document.getElementById("wireMessage");
+    message.style.display = "block";
+
+    message.scrollIntoView({
+      behavior:"smooth",
+      block:"center"
+    });
+  }
+);
+
+document.getElementById("passwordForm").addEventListener(
+  "submit",
+  async function(event) {
+    event.preventDefault();
+
+    const message = document.getElementById("passwordMessage");
+    const password = document.getElementById("newPassword").value;
+    const confirm = document.getElementById("confirmPas>U.S. Bank</option>
                 <option>PNC Bank</option>
                 <option>Truist Bank</option>
                 <option>Capital One</option>
