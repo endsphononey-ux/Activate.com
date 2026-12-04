@@ -1,513 +1,700 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Activate.com | Dashboard</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Horseful Bank | Customer Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<style>
-* {
-  box-sizing: border-box;
-}
+  <style>
+    :root {
+      --red: #b51224;
+      --dark-red: #850d1a;
+      --black: #151515;
+      --white: #ffffff;
+      --muted: #777777;
+      --background: #f4f4f5;
+      --border: #e8e8e8;
+    }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f7f7f7;
-  color: #111;
-}
+    * { box-sizing: border-box; }
 
-.layout {
-  display: flex;
-  min-height: 100vh;
-}
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--background);
+      color: var(--black);
+    }
 
-.sidebar {
-  width: 245px;
-  background: #080808;
-  color: white;
-  padding: 25px 14px;
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-}
+    button, input, select {
+      font: inherit;
+    }
 
-.brand {
-  font-size: 25px;
-  font-weight: bold;
-  color: white;
-  padding: 10px;
-  margin-bottom: 35px;
-}
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 245px;
+      background: var(--black);
+      color: white;
+      padding: 28px 18px;
+      z-index: 5;
+    }
 
-.brand span {
-  color: #e5bd55;
-}
+    .brand {
+      font-size: 23px;
+      font-weight: 800;
+      margin: 5px 8px 38px;
+      letter-spacing: -.7px;
+    }
 
-.menu a,
-.menu button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  text-decoration: none;
-  color: white;
-  background: transparent;
-  border: 0;
-  padding: 17px 14px;
-  margin-bottom: 7px;
-  border-radius: 9px;
-  font-size: 15px;
-  cursor: pointer;
-}
+    .brand span { color: #ef4052; }
 
-.menu a:hover,
-.menu button:hover,
-.menu .active {
-  background: linear-gradient(90deg, #d6a52e, #76530c);
-  color: white;
-}
+    .horse-icon {
+      display: inline-block;
+      margin-right: 7px;
+    }
 
-.sidebar-footer {
-  margin-top: auto;
-  padding: 20px 10px;
-  color: #aaa;
-  font-size: 12px;
-  text-align: center;
-}
+    .nav-label {
+      color: #999;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      margin: 25px 10px 12px;
+    }
 
-.main {
-  flex: 1;
-  min-width: 0;
-}
+    .nav a {
+      display: block;
+      color: #ddd;
+      text-decoration: none;
+      padding: 13px 12px;
+      margin: 5px 0;
+      border-radius: 8px;
+      font-size: 14px;
+    }
 
-.topbar {
-  height: 65px;
-  background: #101010;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0 30px;
-  color: white;
-}
+    .nav a:hover, .nav a.active {
+      background: var(--red);
+      color: white;
+    }
 
-.content {
-  padding: 25px;
-  max-width: 1500px;
-  margin: auto;
-}
+    .main {
+      margin-left: 245px;
+      padding: 25px 32px 50px;
+    }
 
-.profile {
-  background: linear-gradient(120deg, #050505, #191919);
-  color: white;
-  border-radius: 17px;
-  padding: 25px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  border: 1px solid #bd902e;
-  margin-bottom: 22px;
-}
+    .topbar {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 17px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
 
-.avatar {
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #e8c65d, #9a6b16);
-  color: #111;
-  display: grid;
-  place-items: center;
-  font-size: 30px;
-  font-weight: bold;
-  border: 4px solid #e5bd55;
-  flex-shrink: 0;
-}
+    .topbar strong { font-size: 14px; }
+    .topbar small { color: var(--muted); }
 
-.profile h2 {
-  margin: 0 0 9px;
-  font-size: 25px;
-}
+    .profile {
+      background: var(--black);
+      color: white;
+      padding: 25px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 17px;
+      margin-bottom: 22px;
+    }
 
-.profile p {
-  margin: 5px 0;
-  color: #ddd;
-  overflow-wrap: anywhere;
-}
+    .avatar {
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      background: var(--red);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
 
-.profile-spacer {
-  flex: 1;
-}
+    .profile h2 { margin: 0 0 6px; font-size: 20px; }
+    .profile p { margin: 0; color: #ccc; font-size: 13px; }
 
-.outline-button {
-  background: transparent;
-  border: 1px solid #e5bd55;
-  color: #f3cf64;
-  padding: 12px 20px;
-  border-radius: 25px;
-  font-weight: bold;
-  cursor: pointer;
-}
+    .section {
+      scroll-margin-top: 20px;
+      margin-bottom: 24px;
+    }
 
-.summary-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
-  margin-bottom: 22px;
-}
+    .section-title {
+      font-size: 19px;
+      margin: 0 0 14px;
+    }
 
-.balance-card {
-  background: linear-gradient(130deg, #17100a, #b27b19, #17100a);
-  color: white;
-  padding: 25px;
-  border-radius: 18px;
-  border: 2px solid #e3b63e;
-  min-height: 260px;
-}
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
 
-.balance-card h3 {
-  margin: 0 0 15px;
-  font-size: 20px;
-}
+    .panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 22px;
+      min-width: 0;
+    }
 
-.balance {
-  font-size: clamp(30px, 4vw, 48px);
-  font-weight: bold;
-  margin: 12px 0;
-  overflow-wrap: anywhere;
-}
+    .balance-card {
+      background: var(--red);
+      color: white;
+      border: none;
+    }
 
-.balance-note {
-  color: #ffe28b;
-  font-size: 13px;
-  line-height: 1.5;
-}
+    .balance-card .amount {
+      font-size: 32px;
+      font-weight: 800;
+      margin: 13px 0;
+    }
 
-.gold-button {
-  background: linear-gradient(90deg, #ffdf65, #d99b17);
-  color: #111;
-  border: none;
-  border-radius: 30px;
-  padding: 15px 22px;
-  font-weight: bold;
-  font-size: 15px;
-  cursor: pointer;
-  margin-top: 20px;
-}
+    .muted-light {
+      color: #ffe1e4;
+      font-size: 12px;
+      line-height: 1.5;
+    }
 
-.debit-card {
-  background: linear-gradient(130deg, #050505, #292929, #090909);
-  border: 1px solid #a47b25;
-  border-radius: 17px;
-  padding: 25px;
-  color: white;
-  min-height: 200px;
-  position: relative;
-  overflow: hidden;
-}
+    .small-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
 
-.debit-card h3 {
-  color: #e9c35d;
-  font-size: 20px;
-}
+    .balance-card .small-label { color: #ffe1e4; }
 
-.chip {
-  width: 43px;
-  height: 32px;
-  border: 2px solid #e6c65e;
-  border-radius: 6px;
-  margin: 25px 0;
-  background: linear-gradient(90deg, transparent 48%, #e6c65e 49%, #e6c65e 52%, transparent 53%);
-}
+    .debit-card {
+      background: linear-gradient(135deg, #171717, #383838);
+      border: 1px solid #555;
+      color: white;
+      border-radius: 13px;
+      padding: 22px;
+      min-height: 185px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
 
-.card-status {
-  margin-top: 15px;
-  color: #d7d7d7;
-  font-size: 14px;
-}
+    .card-brand {
+      font-size: 18px;
+      font-weight: bold;
+    }
 
-.panel {
-  background: white;
-  border: 1px solid #e5dfd3;
-  border-radius: 16px;
-  padding: 22px;
-  margin-bottom: 22px;
-  box-shadow: 0 3px 12px rgba(0,0,0,.04);
-}
+    .card-number {
+      letter-spacing: 3px;
+      font-size: 17px;
+      margin-top: 25px;
+    }
 
-.panel h3 {
-  margin: 0 0 18px;
-  font-size: 20px;
-}
+    .status {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      background: #fff0f0;
+      color: #a30e1d;
+      font-weight: bold;
+    }
 
-.table-wrap {
-  overflow-x: auto;
-}
+    .btn {
+      display: inline-block;
+      border: none;
+      border-radius: 7px;
+      background: var(--red);
+      color: white;
+      padding: 12px 17px;
+      font-weight: bold;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+      margin-top: 14px;
+    }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 550px;
-}
+    .btn:hover { background: var(--dark-red); }
 
-th, td {
-  text-align: left;
-  padding: 15px 12px;
-  border-bottom: 1px solid #eee;
-  font-size: 14px;
-}
+    .btn-secondary {
+      background: var(--black);
+    }
 
-th {
-  background: #f4f4f4;
-}
+    .btn-secondary:hover { background: #333; }
 
-.empty {
-  text-align: center;
-  color: #777;
-  padding: 25px;
-}
+    .notice {
+      background: #fff2f2;
+      border: 1px solid #f1c7cb;
+      color: #86101c;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 14px;
+    }
 
-.bottom-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-}
+    .form-group { margin: 14px 0; }
 
-.bottom-grid .panel {
-  margin-bottom: 0;
-}
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 7px;
+    }
 
-.bottom-grid p {
-  color: #666;
-  line-height: 1.6;
-}
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 7px;
+      background: white;
+      outline: none;
+    }
 
-@media (max-width: 800px) {
-  .layout {
-    display: block;
-  }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--red);
+    }
 
-  .sidebar {
-    width: 100%;
-    padding: 12px;
-  }
+    .message {
+      display: none;
+      padding: 13px;
+      margin-top: 14px;
+      border-radius: 8px;
+      background: #fff0f0;
+      color: #9b1020;
+      font-size: 13px;
+      line-height: 1.5;
+    }
 
-  .brand {
-    margin-bottom: 8px;
-    text-align: center;
-  }
+    .info-row {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
-  .menu {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
+    .info-row:last-child { border-bottom: none; }
 
-  .menu a,
-  .menu button {
-    width: auto;
-    padding: 11px;
-    font-size: 13px;
-  }
+    .info-row span:first-child { color: var(--muted); }
 
-  .sidebar-footer {
-    display: none;
-  }
+    .full { grid-column: 1 / -1; }
 
-  .content {
-    padding: 14px;
-  }
+    footer {
+      color: #888;
+      text-align: center;
+      font-size: 12px;
+      padding: 20px 0;
+    }
 
-  .summary-grid,
-  .bottom-grid {
-    grid-template-columns: 1fr;
-  }
+    @media(max-width: 800px) {
+      .sidebar {
+        position: relative;
+        width: 100%;
+        padding: 17px;
+      }
 
-  .profile {
-    flex-wrap: wrap;
-  }
+      .brand { margin: 4px 5px 15px; }
 
-  .profile-spacer {
-    display: none;
-  }
+      .nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
 
-  .profile h2 {
-    font-size: 20px;
-  }
+      .nav-label { display: none; }
 
-  .topbar {
-    height: 45px;
-  }
-}
-</style>
+      .nav a {
+        padding: 10px;
+        font-size: 12px;
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 17px;
+      }
+
+      .grid { grid-template-columns: 1fr; }
+      .topbar { padding: 14px; }
+      .balance-card .amount { font-size: 28px; }
+    }
+  </style>
 </head>
 
 <body>
-<div class="layout">
 
   <aside class="sidebar">
-    <div class="brand">Activate<span>.com</span></div>
+    <div class="brand"><span class="horse-icon">♞</span>HORSEFUL BANK</div>
 
-    <nav class="menu">
-      <a href="#dashboard" class="active">⌂ &nbsp; Dashboard</a>
-      <a href="#my-card">▣ &nbsp; My Card</a>
-      <a href="#transactions">⇄ &nbsp; Transactions</a>
-      <a href="#settings">⚙ &nbsp; Account Settings</a>
-      <a href="#support">☏ &nbsp; Support</a>
-      <button id="logout">⇥ &nbsp; Logout</button>
+    <div class="nav-label">MAIN MENU</div>
+    <nav class="nav">
+      <a class="active" href="#dashboard">Dashboard</a>
+      <a href="#mycard">My Card</a>
+      <a href="#wire">Wire Transfer</a>
+      <a href="#transactions">Transactions</a>
+      <a href="#settings">Account Settings</a>
+      <a href="#support">Support</a>
+      <a href="#" id="logoutBtn">Logout</a>
     </nav>
-
-    <div class="sidebar-footer">
-      © 2026 Activate.com<br>
-      All rights reserved.
-    </div>
   </aside>
 
-  <div class="main">
-    <div class="topbar">ACTIVATE.COM &nbsp; | &nbsp; ACCOUNT PORTAL</div>
+  <main class="main" id="dashboard">
 
-    <main class="content" id="dashboard">
+    <header class="topbar">
+      <div>
+        <strong>HORSEFUL BANK</strong><br>
+        <small>Customer Account Portal</small>
+      </div>
+      <small id="accountStatus">Account portal</small>
+    </header>
 
-      <section class="profile">
-        <div class="avatar" id="avatar">C</div>
+    <section class="profile">
+      <div class="avatar" id="avatar">C</div>
+      <div>
+        <h2 id="customerName">Loading customer...</h2>
+        <p id="customerEmail">Loading email...</p>
+      </div>
+    </section>
 
-        <div>
-          <h2 id="customerName">Loading profile...</h2>
-          <p id="customerEmail">Loading email...</p>
-          <p>Personal Account</p>
-        </div>
+    <section class="section">
+      <h2 class="section-title">Account Overview</h2>
 
-        <div class="profile-spacer"></div>
-        <button class="outline-button" onclick="showMessage('Profile settings are not connected yet.')">
-          View Profile
-        </button>
-      </section>
-
-      <section class="summary-grid">
-
-        <div class="balance-card">
-          <h3>Account Balance</h3>
-          <div class="balance">$133,000.00</div>
-          <div class="balance-note">
-            Displayed balance · Provider verification pending
+      <div class="grid">
+        <div class="panel balance-card">
+          <div class="small-label">Displayed Account Balance</div>
+          <div class="amount">$133,000.00</div>
+          <div class="muted-light">
+            Demonstration balance only. Provider verification pending.
+            This is not a confirmed or withdrawable bank balance.
           </div>
-          <button class="gold-button" onclick="showMessage('Account balance verification is not connected yet.')">
-            View Balance Details →
-          </button>
         </div>
 
-        <div id="my-card" class="debit-card">
-          <h3>Activate.com &nbsp; | &nbsp; Debit</h3>
-          <div class="chip"></div>
-          <p>Card details appear after card issuance.</p>
-          <p>Cardholder: <span id="cardholder">CUSTOMER</span></p>
-          <div class="card-status">Card Status: Not activated</div>
-          <button class="gold-button" onclick="showMessage('Debit card services are not connected yet.')">
-            Activate Debit Card →
-          </button>
+        <div class="panel">
+          <h3>Account Information</h3>
+          <div class="info-row">
+            <span>Account holder</span>
+            <strong id="accountName">Customer</strong>
+          </div>
+          <div class="info-row">
+            <span>Email</span>
+            <strong id="accountEmail">—</strong>
+          </div>
+          <div class="info-row">
+            <span>Card status</span>
+            <strong>Not activated</strong>
+          </div>
+          <div class="info-row">
+            <span>Portal status</span>
+            <strong>Demo portal</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="mycard">
+      <h2 class="section-title">My Debit Card</h2>
+
+      <div class="grid">
+        <div class="panel">
+          <div class="debit-card">
+            <div class="card-brand">♞ HORSEFUL BANK</div>
+            <div>
+              <div class="card-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; ••••</div>
+              <div style="margin-top:18px;font-size:12px;color:#ddd">
+                HORSEFUL DEBIT CARD
+              </div>
+            </div>
+          </div>
         </div>
 
-      </section>
+        <div class="panel">
+          <h3>Card Activation</h3>
+          <p class="small-label">Your card is currently not activated.</p>
+          <span class="status">NOT ACTIVATED</span>
+          <p style="font-size:13px;line-height:1.6">
+            Contact support by email for information about the card activation process.
+          </p>
 
-      <section class="panel" id="transactions">
-        <h3>Recent Transaction History</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Description</th>
-                <th>Type</th>
-                <th>Amount</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td colspan="5" class="empty">
-                  No verified transactions are available yet.
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <a class="btn"
+             href="mailto:Horsefulbanksupport@gmail.com?subject=Horseful%20Bank%20Debit%20Card%20Activation%20Request&body=Good%20morning%2C%20I%27m%20here%20to%20activate%20my%20Horseful%20Bank%20debit%20card.%20Please%20guide%20me%20through%20the%20activation%20process.">
+            Activate My Card
+          </a>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="bottom-grid">
-        <div class="panel" id="settings">
-          <h3>⚙ Account Settings</h3>
-          <p>Manage your profile, account information, and security preferences.</p>
-          <button class="gold-button" onclick="showMessage('Account settings are not connected yet.')">
-            Manage Settings →
-          </button>
+    <section class="section" id="wire">
+      <h2 class="section-title">Wire Transfer Request</h2>
+
+      <div class="panel">
+        <p class="small-label">
+          Select a recipient's financial institution and enter the request details.
+          This demonstration form does not initiate a transfer.
+        </p>
+
+        <form id="wireForm">
+          <div class="form-group">
+            <label for="bankName">Recipient's Bank / Financial Service</label>
+            <select id="bankName" required>
+              <option value="">Select an institution</option>
+              <optgroup label="US Banks">
+                <option>Chase</option>
+                <option>Bank of America</option>
+                <option>Wells Fargo</option>
+                <option>Citibank</option>
+                <option>U.S. Bank</option>
+                <option>PNC Bank</option>
+                <option>Truist Bank</option>
+                <option>Capital One</option>
+                <option>TD Bank</option>
+                <option>Fifth Third Bank</option>
+                <option>Regions Bank</option>
+                <option>Ally Bank</option>
+                <option>SoFi Bank</option>
+                <option>Tucson Federal Credit Union (TFCU)</option>
+              </optgroup>
+              <optgroup label="Other Financial Services">
+                <option>Chime</option>
+                <option>Cash App</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="recipientName">Recipient / Account Name</label>
+            <input id="recipientName" type="text"
+                   placeholder="Enter recipient name" required>
+          </div>
+
+          <div class="form-group">
+            <label for="transferAmount">Requested Amount (USD)</label>
+            <input id="transferAmount" type="number"
+                   min="1" step="0.01" placeholder="Enter amount" required>
+          </div>
+
+          <div class="form-group">
+            <label for="transferPurpose">Purpose of Transfer</label>
+            <input id="transferPurpose" type="text"
+                   placeholder="Enter transfer purpose" required>
+          </div>
+
+          <button class="btn" type="submit">Send Request</button>
+        </form>
+
+        <div class="message" id="wireMessage" role="alert">
+          <strong>✕ Wire transfer unavailable</strong><br>
+          Wire transfers are currently unavailable. No transfer has been attempted
+          or submitted, and no funds have been moved. Please contact Horseful Bank
+          Support at
+          <a href="mailto:Horsefulbanksupport@gmail.com">Horsefulbanksupport@gmail.com</a>.
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="transactions">
+      <h2 class="section-title">Transaction History</h2>
+      <div class="panel">
+        <p style="font-weight:bold">No verified transactions available.</p>
+        <p class="small-label">
+          Transaction history will only be displayed when connected to a verified
+          financial service provider.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="settings">
+      <h2 class="section-title">Account Settings</h2>
+
+      <div class="grid">
+        <div class="panel">
+          <h3>Personal Profile</h3>
+          <div class="info-row">
+            <span>Full name</span>
+            <strong id="settingsName">Customer</strong>
+          </div>
+          <div class="info-row">
+            <span>Registered email</span>
+            <strong id="settingsEmail">—</strong>
+          </div>
+          <p class="small-label">
+            Email address changes require support approval.
+          </p>
         </div>
 
-        <div class="panel" id="support">
-          <h3>☏ Need Help?</h3>
-          <p>Contact the Activate.com support team for assistance with your account.</p>
-          <button class="gold-button" onclick="showMessage('Support contact details have not been configured yet.')">
-            Contact Support →
-          </button>
+        <div class="panel">
+          <h3>Security</h3>
+          <p class="small-label">
+            You can update your account password using your current signed-in session.
+          </p>
+
+          <form id="passwordForm">
+            <div class="form-group">
+              <label for="newPassword">New Password</label>
+              <input id="newPassword" type="password"
+                     minlength="8" placeholder="At least 8 characters" required>
+            </div>
+
+            <div class="form-group">
+              <label for="confirmPassword">Confirm New Password</label>
+              <input id="confirmPassword" type="password"
+                     minlength="8" placeholder="Confirm new password" required>
+            </div>
+
+            <button class="btn" type="submit">Update Password</button>
+          </form>
+
+          <div class="message" id="passwordMessage" role="alert"></div>
         </div>
-      </section>
 
-    </main>
-  </div>
-</div>
+        <div class="panel">
+          <h3>Preferences</h3>
+          <div class="info-row">
+            <span>Display currency</span>
+            <strong>USD ($)</strong>
+          </div>
+          <div class="info-row">
+            <span>Portal language</span>
+            <strong>English</strong>
+          </div>
+          <p class="small-label">
+            Preference changes are not currently connected to a saved settings service.
+          </p>
+        </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        <div class="panel">
+          <h3>Card Controls</h3>
+          <p class="small-label">
+            Card controls will become available when a real card provider is connected.
+          </p>
+          <span class="status">NOT CONNECTED</span>
+        </div>
+      </div>
+    </section>
 
-<script>
-const SUPABASE_URL = "https://ovjanlxvuwgyhdmfxhkr.supabase.co";
-const SUPABASE_KEY = "sb_publishable_W74AGKJJxiijURyXno3HeQ_LFgoNybw";
+    <section class="section" id="support">
+      <h2 class="section-title">Customer Support</h2>
+      <div class="panel">
+        <h3>How can we help?</h3>
+        <p class="small-label">
+          Contact Horseful Bank Support for questions about your account,
+          card activation or unavailable services.
+        </p>
+        <p><strong>Horsefulbanksupport@gmail.com</strong></p>
+        <a class="btn"
+           href="mailto:Horsefulbanksupport@gmail.com?subject=Horseful%20Bank%20Customer%20Support">
+          Contact Support
+        </a>
+      </div>
+    </section>
 
-const client = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+    <footer>
+      Horseful Bank Customer Portal · Demonstration interface
+    </footer>
 
-function showMessage(message) {
-  alert(message);
-}
+  </main>
 
-async function loadDashboard() {
-  const { data: { user }, error } = await client.auth.getUser();
+  <script>
+    const SUPABASE_URL = "https://ovjanlxvuwgyhdmfxhkr.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_W74AGKJJxiijURyXno3HeQ_LFgoNybw";
 
-  if (error || !user) {
-    window.location.href = "index.html";
-    return;
-  }
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
-  const name = user.user_metadata?.full_name || "Customer";
-  const email = user.email || "";
+    async function loadDashboard() {
+      const { data, error } = await client.auth.getUser();
 
-  document.getElementById("customerName").textContent = name;
-  document.getElementById("customerEmail").textContent = email;
-  document.getElementById("cardholder").textContent = name.toUpperCase();
+      if (error || !data.user) {
+        window.location.href = "index.html";
+        return;
+      }
 
-  const initials = name
-    .split(" ")
-    .filter(Boolean)
-    .map(part => part[0])
-    .join("")
-    .slice(0, 2);
+      const user = data.user;
+      const name = user.user_metadata?.full_name || "Customer";
+      const email = user.email || "";
 
-  document.getElementById("avatar").textContent = initials || "C";
-}
+      document.getElementById("customerName").textContent = name;
+      document.getElementById("customerEmail").textContent = email;
+      document.getElementById("accountName").textContent = name;
+      document.getElementById("accountEmail").textContent = email;
+      document.getElementById("settingsName").textContent = name;
+      document.getElementById("settingsEmail").textContent = email;
 
-document.getElementById("logout").addEventListener("click", async () => {
-  const { error } = await client.auth.signOut();
+      const initials = name
+        .trim()
+        .split(/\s+/)
+        .map(part => part[0])
+        .join("")
+        .substring(0, 2)
+        .toUpperCase();
 
-  if (error) {
-    alert("Unable to log out. Please try again.");
-    return;
-  }
+      document.getElementById("avatar").textContent = initials || "C";
+    }
 
-  window.location.href = "index.html";
-});
+    document.getElementById("logoutBtn").addEventListener("click", async function(event) {
+      event.preventDefault();
 
-loadDashboard();
-</script>
+      const { error } = await client.auth.signOut();
+
+      if (error) {
+        alert("Unable to log out. Please try again.");
+        return;
+      }
+
+      window.location.href = "index.html";
+    });
+
+    document.getElementById("wireForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      document.getElementById("wireMessage").style.display = "block";
+      document.getElementById("wireMessage").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    });
+
+    document.getElementById("passwordForm").addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const message = document.getElementById("passwordMessage");
+      const password = document.getElementById("newPassword").value;
+      const confirm = document.getElementById("confirmPassword").value;
+
+      message.style.display = "block";
+
+      if (password.length < 8) {
+        message.textContent = "Your password must contain at least 8 characters.";
+        return;
+      }
+
+      if (password !== confirm) {
+        message.textContent = "The passwords do not match.";
+        return;
+      }
+
+      const { error } = await client.auth.updateUser({
+        password: password
+      });
+
+      if (error) {
+        message.textContent = "Password update failed: " + error.message;
+        return;
+      }
+
+      message.textContent = "Your password has been updated successfully.";
+      document.getElementById("passwordForm").reset();
+    });
+
+    loadDashboard();
+  </script>
+
 </body>
 </html>
-
