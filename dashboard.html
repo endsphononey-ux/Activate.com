@@ -50,11 +50,6 @@
 
     .brand span { color: #ef4052; }
 
-    .horse-icon {
-      display: inline-block;
-      margin-right: 7px;
-    }
-
     .nav-label {
       color: #999;
       font-size: 11px;
@@ -156,13 +151,7 @@
     .balance-card .amount {
       font-size: 32px;
       font-weight: 800;
-      margin: 13px 0;
-    }
-
-    .muted-light {
-      color: #ffe1e4;
-      font-size: 12px;
-      line-height: 1.5;
+      margin: 13px 0 17px;
     }
 
     .small-label {
@@ -221,22 +210,8 @@
 
     .btn:hover { background: var(--dark-red); }
 
-    .btn-secondary {
-      background: var(--black);
-    }
-
+    .btn-secondary { background: var(--black); }
     .btn-secondary:hover { background: #333; }
-
-    .notice {
-      background: #fff2f2;
-      border: 1px solid #f1c7cb;
-      color: #86101c;
-      padding: 13px;
-      border-radius: 8px;
-      font-size: 13px;
-      line-height: 1.5;
-      margin-top: 14px;
-    }
 
     .form-group { margin: 14px 0; }
 
@@ -256,7 +231,8 @@
       outline: none;
     }
 
-    .form-group input:focus, .form-group select:focus {
+    .form-group input:focus,
+    .form-group select:focus {
       border-color: var(--red);
     }
 
@@ -283,8 +259,6 @@
     .info-row:last-child { border-bottom: none; }
 
     .info-row span:first-child { color: var(--muted); }
-
-    .full { grid-column: 1 / -1; }
 
     footer {
       color: #888;
@@ -330,9 +304,10 @@
 <body>
 
   <aside class="sidebar">
-    <div class="brand"><span class="horse-icon">♞</span>HORSEFUL BANK</div>
+    <div class="brand"><span>♞</span> HORSEFUL BANK</div>
 
     <div class="nav-label">MAIN MENU</div>
+
     <nav class="nav">
       <a class="active" href="#dashboard">Dashboard</a>
       <a href="#mycard">My Card</a>
@@ -351,7 +326,7 @@
         <strong>HORSEFUL BANK</strong><br>
         <small>Customer Account Portal</small>
       </div>
-      <small id="accountStatus">Account portal</small>
+      <small id="accountStatus">Customer Portal</small>
     </header>
 
     <section class="profile">
@@ -367,31 +342,32 @@
 
       <div class="grid">
         <div class="panel balance-card">
-          <div class="small-label">Displayed Account Balance</div>
-          <div class="amount">$133,000.00</div>
-          <div class="muted-light">
-            Demonstration balance only. Provider verification pending.
-            This is not a confirmed or withdrawable bank balance.
-          </div>
+          <div class="small-label">Account Balance</div>
+          <div class="amount">$133,326.09</div>
+          <span class="status">VERIFICATION PENDING</span>
         </div>
 
         <div class="panel">
           <h3>Account Information</h3>
+
           <div class="info-row">
             <span>Account holder</span>
             <strong id="accountName">Customer</strong>
           </div>
+
           <div class="info-row">
             <span>Email</span>
             <strong id="accountEmail">—</strong>
           </div>
+
           <div class="info-row">
             <span>Card status</span>
             <strong>Not activated</strong>
           </div>
+
           <div class="info-row">
             <span>Portal status</span>
-            <strong>Demo portal</strong>
+            <strong>Customer Portal</strong>
           </div>
         </div>
       </div>
@@ -417,6 +393,7 @@
           <h3>Card Activation</h3>
           <p class="small-label">Your card is currently not activated.</p>
           <span class="status">NOT ACTIVATED</span>
+
           <p style="font-size:13px;line-height:1.6">
             Contact support by email for information about the card activation process.
           </p>
@@ -435,14 +412,16 @@
       <div class="panel">
         <p class="small-label">
           Select a recipient's financial institution and enter the request details.
-          This demonstration form does not initiate a transfer.
+          This form does not initiate a transfer or move funds.
         </p>
 
         <form id="wireForm">
           <div class="form-group">
             <label for="bankName">Recipient's Bank / Financial Service</label>
+
             <select id="bankName" required>
               <option value="">Select an institution</option>
+
               <optgroup label="US Banks">
                 <option>Chase</option>
                 <option>Bank of America</option>
@@ -459,6 +438,7 @@
                 <option>SoFi Bank</option>
                 <option>Tucson Federal Credit Union (TFCU)</option>
               </optgroup>
+
               <optgroup label="Other Financial Services">
                 <option>Chime</option>
                 <option>Cash App</option>
@@ -475,7 +455,8 @@
           <div class="form-group">
             <label for="transferAmount">Requested Amount (USD)</label>
             <input id="transferAmount" type="number"
-                   min="1" step="0.01" placeholder="Enter amount" required>
+                   min="1" step="0.01"
+                   placeholder="Enter amount" required>
           </div>
 
           <div class="form-group">
@@ -489,21 +470,24 @@
 
         <div class="message" id="wireMessage" role="alert">
           <strong>✕ Wire transfer unavailable</strong><br>
-          Wire transfers are currently unavailable. No transfer has been attempted
-          or submitted, and no funds have been moved. Please contact Horseful Bank
-          Support at
-          <a href="mailto:Horsefulbanksupport@gmail.com">Horsefulbanksupport@gmail.com</a>.
+          Wire transfers are currently unavailable. No transfer has been
+          attempted or submitted, and no funds have been moved.
+          Please contact Horseful Bank Support at
+          <a href="mailto:Horsefulbanksupport@gmail.com">
+            Horsefulbanksupport@gmail.com
+          </a>.
         </div>
       </div>
     </section>
 
     <section class="section" id="transactions">
       <h2 class="section-title">Transaction History</h2>
+
       <div class="panel">
         <p style="font-weight:bold">No verified transactions available.</p>
         <p class="small-label">
-          Transaction history will only be displayed when connected to a verified
-          financial service provider.
+          Transaction history will only be displayed when connected to a
+          verified financial service provider.
         </p>
       </div>
     </section>
@@ -512,16 +496,20 @@
       <h2 class="section-title">Account Settings</h2>
 
       <div class="grid">
+
         <div class="panel">
           <h3>Personal Profile</h3>
+
           <div class="info-row">
             <span>Full name</span>
             <strong id="settingsName">Customer</strong>
           </div>
+
           <div class="info-row">
             <span>Registered email</span>
             <strong id="settingsEmail">—</strong>
           </div>
+
           <p class="small-label">
             Email address changes require support approval.
           </p>
@@ -529,21 +517,24 @@
 
         <div class="panel">
           <h3>Security</h3>
+
           <p class="small-label">
-            You can update your account password using your current signed-in session.
+            Update your account password using your signed-in session.
           </p>
 
           <form id="passwordForm">
             <div class="form-group">
               <label for="newPassword">New Password</label>
               <input id="newPassword" type="password"
-                     minlength="8" placeholder="At least 8 characters" required>
+                     minlength="8"
+                     placeholder="At least 8 characters" required>
             </div>
 
             <div class="form-group">
               <label for="confirmPassword">Confirm New Password</label>
               <input id="confirmPassword" type="password"
-                     minlength="8" placeholder="Confirm new password" required>
+                     minlength="8"
+                     placeholder="Confirm new password" required>
             </div>
 
             <button class="btn" type="submit">Update Password</button>
@@ -554,14 +545,17 @@
 
         <div class="panel">
           <h3>Preferences</h3>
+
           <div class="info-row">
             <span>Display currency</span>
             <strong>USD ($)</strong>
           </div>
+
           <div class="info-row">
             <span>Portal language</span>
             <strong>English</strong>
           </div>
+
           <p class="small-label">
             Preference changes are not currently connected to a saved settings service.
           </p>
@@ -569,23 +563,30 @@
 
         <div class="panel">
           <h3>Card Controls</h3>
+
           <p class="small-label">
             Card controls will become available when a real card provider is connected.
           </p>
+
           <span class="status">NOT CONNECTED</span>
         </div>
+
       </div>
     </section>
 
     <section class="section" id="support">
       <h2 class="section-title">Customer Support</h2>
+
       <div class="panel">
         <h3>How can we help?</h3>
+
         <p class="small-label">
           Contact Horseful Bank Support for questions about your account,
           card activation or unavailable services.
         </p>
+
         <p><strong>Horsefulbanksupport@gmail.com</strong></p>
+
         <a class="btn"
            href="mailto:Horsefulbanksupport@gmail.com?subject=Horseful%20Bank%20Customer%20Support">
           Contact Support
@@ -594,7 +595,7 @@
     </section>
 
     <footer>
-      Horseful Bank Customer Portal · Demonstration interface
+      Horseful Bank Customer Portal
     </footer>
 
   </main>
@@ -638,63 +639,79 @@
       document.getElementById("avatar").textContent = initials || "C";
     }
 
-    document.getElementById("logoutBtn").addEventListener("click", async function(event) {
-      event.preventDefault();
+    document.getElementById("logoutBtn").addEventListener(
+      "click",
+      async function(event) {
+        event.preventDefault();
 
-      const { error } = await client.auth.signOut();
+        const { error } = await client.auth.signOut();
 
-      if (error) {
-        alert("Unable to log out. Please try again.");
-        return;
+        if (error) {
+          alert("Unable to log out. Please try again.");
+          return;
+        }
+
+        window.location.href = "index.html";
       }
+    );
 
-      window.location.href = "index.html";
-    });
+    document.getElementById("wireForm").addEventListener(
+      "submit",
+      function(event) {
+        event.preventDefault();
 
-    document.getElementById("wireForm").addEventListener("submit", function(event) {
-      event.preventDefault();
+        const message = document.getElementById("wireMessage");
+        message.style.display = "block";
 
-      document.getElementById("wireMessage").style.display = "block";
-      document.getElementById("wireMessage").scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-      });
-    });
-
-    document.getElementById("passwordForm").addEventListener("submit", async function(event) {
-      event.preventDefault();
-
-      const message = document.getElementById("passwordMessage");
-      const password = document.getElementById("newPassword").value;
-      const confirm = document.getElementById("confirmPassword").value;
-
-      message.style.display = "block";
-
-      if (password.length < 8) {
-        message.textContent = "Your password must contain at least 8 characters.";
-        return;
+        message.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
       }
+    );
 
-      if (password !== confirm) {
-        message.textContent = "The passwords do not match.";
-        return;
+    document.getElementById("passwordForm").addEventListener(
+      "submit",
+      async function(event) {
+        event.preventDefault();
+
+        const message = document.getElementById("passwordMessage");
+        const password = document.getElementById("newPassword").value;
+        const confirm = document.getElementById("confirmPassword").value;
+
+        message.style.display = "block";
+
+        if (password.length < 8) {
+          message.textContent =
+            "Your password must contain at least 8 characters.";
+          return;
+        }
+
+        if (password !== confirm) {
+          message.textContent = "The passwords do not match.";
+          return;
+        }
+
+        const { error } = await client.auth.updateUser({
+          password: password
+        });
+
+        if (error) {
+          message.textContent =
+            "Password update failed: " + error.message;
+          return;
+        }
+
+        message.textContent =
+          "Your password has been updated successfully.";
+
+        document.getElementById("passwordForm").reset();
       }
-
-      const { error } = await client.auth.updateUser({
-        password: password
-      });
-
-      if (error) {
-        message.textContent = "Password update failed: " + error.message;
-        return;
-      }
-
-      message.textContent = "Your password has been updated successfully.";
-      document.getElementById("passwordForm").reset();
-    });
+    );
 
     loadDashboard();
   </script>
 
 </body>
-</html>
+              </html>
+  
