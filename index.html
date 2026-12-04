@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Activate.com | Premium Digital Banking</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {box-sizing:border-box;margin:0;padding:0}
+
+body {
+  background:#080808;
+  color:#fff;
+  font-family:Arial,sans-serif;
+}
+
+header {
+  padding:25px 7%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #302817;
+}
+
+.logo {
+  color:#d6ad55;
+  font-size:27px;
+  font-weight:bold;
+}
+
+nav a {
+  color:white;
+  text-decoration:none;
+  margin-left:20px;
+}
+
+.hero {
+  padding:85px 7%;
+  text-align:center;
+}
+
+.hero h1 {
+  font-size:42px;
+  color:#e2bd70;
+  margin-bottom:20px;
+}
+
+.hero p {
+  color:#bbb;
+  font-size:17px;
+  line-height:1.7;
+}
+
+.card {
+  max-width:430px;
+  margin:35px auto;
+  padding:30px;
+  background:#141414;
+  border:1px solid #8d713d;
+  border-radius:15px;
+}
+
+.card h2 {
+  text-align:center;
+  color:#e2bd70;
+  margin-bottom:22px;
+}
+
+input {
+  width:100%;
+  padding:15px;
+  margin:9px 0;
+  border:1px solid #55452a;
+  border-radius:7px;
+  background:#090909;
+  color:white;
+  font-size:15px;
+}
+
+button {
+  width:100%;
+  padding:15px;
+  margin-top:13px;
+  background:linear-gradient(90deg,#a77b2c,#e5c477);
+  border:0;
+  border-radius:7px;
+  color:#080808;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.switch {
+  text-align:center;
+  margin-top:20px;
+  color:#ccc;
+  font-size:14px;
+}
+
+.switch a {
+  color:#e2bd70;
+  cursor:pointer;
+}
+
+#message {
+  text-align:center;
+  margin-top:15px;
+  color:#e2bd70;
+  line-height:1.5;
+}
+
+footer {
+  text-align:center;
+  padding:30px;
+  color:#777;
+  border-top:1px solid #302817;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">ACTIVATE.COM</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#account">My Account</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <h1>Welcome to Activate.com</h1>
+  <p>
+    Your digital financial experience starts here.<br>
+    Create your personal account and access your
+    customer dashboard securely.
+  </p>
+</section>
+
+<section class="card" id="account">
+
+  <h2 id="formTitle">Create Your Account</h2>
+
+  <div id="nameField">
+    <input id="fullName" type="text"
+    placeholder="Full Name">
+  </div>
+
+  <input id="email" type="email"
+  placeholder="Email Address">
+
+  <input id="password" type="password"
+  placeholder="Password (minimum 6 characters)">
+
+  <button id="submitBtn" onclick="handleAuth()">
+    Create Account
+  </button>
+
+  <div class="switch">
+    <span id="switchText">Already have an account?</span>
+    <a onclick="toggleForm()" id="switchLink">Login</a>
+  </div>
+
+  <p id="message"></p>
+
+</section>
+
+<footer>
+  © 2026 Activate.com. All rights reserved.
+</footer>
+
+<script>
+
+const SUPABASE_URL =
+"https://ovjanlxvuwgyhdmfxhkr.supabase.co";
+
+// INSERT YOUR SUPABASE PUBLISHABLE KEY BELOW
+const SUPABASE_KEY =
+"YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let loginMode = false;
+
+function toggleForm() {
+  loginMode = !loginMode;
+
+  document.getElementById("formTitle").textContent =
+    loginMode ? "Welcome Back" : "Create Your Account";
+
+  document.getElementById("submitBtn").textContent =
+    loginMode ? "Login" : "Create Account";
+
+  document.getElementById("nameField").style.display =
+    loginMode ? "none" : "block";
+
+  document.getElementById("switchText").textContent =
+    loginMode ? "New to Activate.com?" : "Already have an account?";
+
+  document.getElementById("switchLink").textContent =
+    loginMode ? "Create Account" : "Login";
+
+  document.getElementById("message").textContent = "";
+}
+
+async function handleAuth() {
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const fullName = document.getElementById("fullName").value.trim();
+
+  const message = document.getElementById("message");
+  const button = document.getElementById("submitBtn");
+
+  if (!email || !password) {
+    message.textContent = "Please enter your email and password.";
+    return;
+  }
+
+  if (!loginMode && !fullName) {
+    message.textContent = "Please enter your full name.";
+    return;
+  }
+
+  if (SUPABASE_KEY === "YOUR_SUPABASE_PUBLISHABLE_KEY") {
+    message.textContent = "Supabase Publishable Key has not been added.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Please wait...";
+
+  try {
+
+    if (loginMode) {
+
+      const {data, error} =
+        await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+
+      if (error) throw error;
+
+      message.textContent = "Login successful! Welcome back.";
+
+      setTimeout(() => {
+        window.location.href = "dashboard.html";
+      }, 1000);
+
+    } else {
+
+      const {data, error} =
+        await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              full_name: fullName
+            }
+          }
+        });
+
+      if (error) throw error;
+
+      message.textContent =
+        "Registration successful! Check your email to confirm your account.";
+
+    }
+
+  } catch (error) {
+
+    message.textContent = error.message;
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+}
+
+</script>
+
+</body>
+  </html>
+  
