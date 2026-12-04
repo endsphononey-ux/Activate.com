@@ -5,7 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Horseful Bank | Customer Dashboard</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
 <style>
 :root {
@@ -169,6 +171,7 @@ button,input,select,textarea {font:inherit}
   margin-top:14px;
 }
 .btn:hover {background:var(--dark-red)}
+.btn:disabled {opacity:.6;cursor:not-allowed}
 .btn-secondary {background:var(--black)}
 .btn-secondary:hover {background:#333}
 .form-group {margin:14px 0}
@@ -205,6 +208,10 @@ button,input,select,textarea {font:inherit}
   font-size:13px;
   line-height:1.5;
 }
+.message.success {
+  background:#eaf8ee;
+  color:#17632d;
+}
 .info-row {
   padding:13px 0;
   border-bottom:1px solid var(--border);
@@ -225,6 +232,15 @@ button,input,select,textarea {font:inherit}
   line-height:1.6;
   margin-top:14px;
 }
+.consent {
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  font-size:12px;
+  line-height:1.5;
+  margin-top:14px;
+}
+.consent input {margin-top:3px}
 footer {
   color:#888;
   text-align:center;
@@ -254,7 +270,6 @@ footer {
 <aside class="sidebar">
   <div class="brand"><span>♞</span> HORSEFUL BANK</div>
   <div class="nav-label">MAIN MENU</div>
-
   <nav class="nav">
     <a class="active" href="#dashboard">Dashboard</a>
     <a href="#mycard">My Card</a>
@@ -287,52 +302,38 @@ footer {
 
 <section class="section">
   <h2 class="section-title">Account Overview</h2>
-
   <div class="grid">
     <div class="panel balance-card">
-      <div class="small-label">Account Balance</div>
+      <div class="small-label">Displayed Account Balance</div>
       <div class="amount">$133,326.09</div>
       <span class="status">VERIFICATION PENDING</span>
+      <p style="font-size:12px;line-height:1.5">
+        Displayed figure only. Funds and withdrawal availability have not been verified.
+      </p>
     </div>
 
     <div class="panel">
       <h3>Account Information</h3>
-      <div class="info-row">
-        <span>Account holder</span>
-        <strong id="accountName">Customer</strong>
-      </div>
-      <div class="info-row">
-        <span>Email</span>
-        <strong id="accountEmail">—</strong>
-      </div>
-      <div class="info-row">
-        <span>Card status</span>
-        <strong>Not activated</strong>
-      </div>
-      <div class="info-row">
-        <span>Portal status</span>
-        <strong>Customer Portal</strong>
-      </div>
+      <div class="info-row"><span>Account holder</span><strong id="accountName">Customer</strong></div>
+      <div class="info-row"><span>Email</span><strong id="accountEmail">—</strong></div>
+      <div class="info-row"><span>Card status</span><strong>Not activated</strong></div>
+      <div class="info-row"><span>Portal status</span><strong>Customer Portal</strong></div>
     </div>
   </div>
 </section>
 
 <section class="section" id="mycard">
   <h2 class="section-title">My Debit Card</h2>
-
   <div class="grid">
     <div class="panel">
       <div class="debit-card">
         <div class="card-brand">♞ HORSEFUL BANK</div>
         <div>
           <div class="card-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; ••••</div>
-          <div style="margin-top:18px;font-size:12px;color:#ddd">
-            HORSEFUL DEBIT CARD
-          </div>
+          <div style="margin-top:18px;font-size:12px;color:#ddd">HORSEFUL DEBIT CARD</div>
         </div>
       </div>
     </div>
-
     <div class="panel">
       <h3>Card Activation</h3>
       <p class="small-label">Your card is currently not activated.</p>
@@ -340,56 +341,33 @@ footer {
       <p style="font-size:13px;line-height:1.6">
         Contact support by email for information about the card activation process.
       </p>
-      <a class="btn"
-        href="mailto:Horsefulbanksupport@gmail.com?subject=Horseful%20Bank%20Debit%20Card%20Activation%20Request&body=Good%20morning%2C%20I%27m%20here%20to%20ask%20about%20the%20card%20activation%20process.">
+      <a class="btn" href="mailto:Horsefulbanksupport@gmail.com?subject=Horseful%20Bank%20Debit%20Card%20Activation%20Request">
         Contact Card Support
       </a>
     </div>
   </div>
 </section>
 
-<!-- NEW DEBIT CARD REQUEST SECTION -->
 <section class="section" id="ordercard">
   <h2 class="section-title">Order a Debit Card</h2>
-
   <div class="panel">
     <h3>Debit Card Request Form</h3>
-    <p class="small-label">
-      Enter your contact details and select the card type you are requesting.
-    </p>
+    <p class="small-label">Enter your contact details and select the card type you are requesting.</p>
 
     <form id="cardOrderForm">
-
       <div class="form-group">
         <label for="orderName">Account Holder's Full Name</label>
-        <input
-          id="orderName"
-          type="text"
-          placeholder="Enter your full name"
-          autocomplete="name"
-          required
-        >
+        <input id="orderName" type="text" autocomplete="name" required>
       </div>
 
       <div class="form-group">
         <label for="orderAddress">House Address</label>
-        <textarea
-          id="orderAddress"
-          placeholder="Enter your complete house address"
-          autocomplete="street-address"
-          required
-        ></textarea>
+        <textarea id="orderAddress" autocomplete="street-address" required></textarea>
       </div>
 
       <div class="form-group">
         <label for="orderEmail">Email Address</label>
-        <input
-          id="orderEmail"
-          type="email"
-          placeholder="Enter your email address"
-          autocomplete="email"
-          required
-        >
+        <input id="orderEmail" type="email" autocomplete="email" required>
       </div>
 
       <div class="form-group">
@@ -398,101 +376,74 @@ footer {
           <option value="">Choose a card type</option>
           <option value="Standard Debit Card">Standard Debit Card</option>
           <option value="Premium Debit Card">Premium Debit Card</option>
-          <option value="Other - Please discuss with support">Other</option>
+          <option value="Other">Other</option>
         </select>
       </div>
 
       <div class="form-group" id="otherCardGroup" style="display:none">
         <label for="otherCard">Describe your card request</label>
-        <input
-          id="otherCard"
-          type="text"
-          placeholder="Describe the card you are requesting"
-        >
+        <input id="otherCard" type="text">
       </div>
+
+      <label class="consent">
+        <input type="checkbox" id="cardConsent" required>
+        <span>I consent to sending these details to the support team for the purpose of reviewing my card request.</span>
+      </label>
 
       <div class="notice">
-        Submitting this request opens your email application. Review the
-        information before sending. This is a request only and does not
-        confirm card approval, issuance, or delivery. Any card issuance
-        is subject to verification and approval by an authorized card issuer.
+        This form sends a request for review only. Submission does not confirm approval, card issuance, or delivery. Any card issuance is subject to verification and approval by an authorized card issuer. Please do not enter passwords, PINs, or payment credentials.
       </div>
 
-      <button class="btn" type="submit">
-        ORDER DEBIT CARD
-      </button>
-
-      <div class="message" id="cardOrderMessage" role="alert"></div>
+      <button class="btn" id="cardSubmitBtn" type="submit">SUBMIT CARD REQUEST</button>
+      <div class="message" id="cardOrderMessage" role="status" aria-live="polite"></div>
     </form>
   </div>
 </section>
 
 <section class="section" id="wire">
   <h2 class="section-title">Wire Transfer Request</h2>
-
   <div class="panel">
     <p class="small-label">
-      Select a recipient's financial institution and enter the request details.
       This form does not initiate a transfer or move funds.
     </p>
-
     <form id="wireForm">
       <div class="form-group">
         <label for="bankName">Recipient's Bank / Financial Service</label>
         <select id="bankName" required>
           <option value="">Select an institution</option>
           <optgroup label="US Banks">
-            <option>Chase</option>
-            <option>Bank of America</option>
-            <option>Wells Fargo</option>
-            <option>Citibank</option>
-            <option>U.S. Bank</option>
-            <option>PNC Bank</option>
-            <option>Truist Bank</option>
-            <option>Capital One</option>
-            <option>TD Bank</option>
-            <option>Fifth Third Bank</option>
-            <option>Regions Bank</option>
-            <option>Ally Bank</option>
+            <option>Chase</option><option>Bank of America</option>
+            <option>Wells Fargo</option><option>Citibank</option>
+            <option>U.S. Bank</option><option>PNC Bank</option>
+            <option>Truist Bank</option><option>Capital One</option>
+            <option>TD Bank</option><option>Fifth Third Bank</option>
+            <option>Regions Bank</option><option>Ally Bank</option>
             <option>SoFi Bank</option>
             <option>Tucson Federal Credit Union (TFCU)</option>
           </optgroup>
           <optgroup label="Other Financial Services">
-            <option>Chime</option>
-            <option>Cash App</option>
+            <option>Chime</option><option>Cash App</option>
           </optgroup>
         </select>
       </div>
-
       <div class="form-group">
         <label for="recipientName">Recipient / Account Name</label>
-        <input id="recipientName" type="text"
-          placeholder="Enter recipient name" required>
+        <input id="recipientName" type="text" required>
       </div>
-
       <div class="form-group">
         <label for="transferAmount">Requested Amount (USD)</label>
-        <input id="transferAmount" type="number"
-          min="1" step="0.01" placeholder="Enter amount" required>
+        <input id="transferAmount" type="number" min="1" step="0.01" required>
       </div>
-
       <div class="form-group">
         <label for="transferPurpose">Purpose of Transfer</label>
-        <input id="transferPurpose" type="text"
-          placeholder="Enter transfer purpose" required>
+        <input id="transferPurpose" type="text" required>
       </div>
-
       <button class="btn" type="submit">Send Request</button>
     </form>
-
     <div class="message" id="wireMessage" role="alert">
       <strong>Wire transfer unavailable</strong><br>
-      Wire transfers are currently unavailable. No transfer has been
-      attempted or submitted, and no funds have been moved.
-      Contact
-      <a href="mailto:Horsefulbanksupport@gmail.com">
-        Horsefulbanksupport@gmail.com
-      </a>.
+      No transfer has been attempted or submitted, and no funds have been moved.
+      Contact <a href="mailto:Horsefulbanksupport@gmail.com">Horsefulbanksupport@gmail.com</a>.
     </div>
   </div>
 </section>
@@ -501,75 +452,47 @@ footer {
   <h2 class="section-title">Transaction History</h2>
   <div class="panel">
     <p style="font-weight:bold">No verified transactions available.</p>
-    <p class="small-label">
-      Transaction history will only be displayed when connected to a
-      verified financial service provider.
-    </p>
+    <p class="small-label">Transaction history will only be displayed when connected to a verified financial service provider.</p>
   </div>
 </section>
 
 <section class="section" id="settings">
   <h2 class="section-title">Account Settings</h2>
-
   <div class="grid">
     <div class="panel">
       <h3>Personal Profile</h3>
-      <div class="info-row">
-        <span>Full name</span>
-        <strong id="settingsName">Customer</strong>
-      </div>
-      <div class="info-row">
-        <span>Registered email</span>
-        <strong id="settingsEmail">—</strong>
-      </div>
-      <p class="small-label">
-        Email address changes require support approval.
-      </p>
+      <div class="info-row"><span>Full name</span><strong id="settingsName">Customer</strong></div>
+      <div class="info-row"><span>Registered email</span><strong id="settingsEmail">—</strong></div>
+      <p class="small-label">Email address changes require support approval.</p>
     </div>
 
     <div class="panel">
       <h3>Security</h3>
-      <p class="small-label">
-        Update your account password using your signed-in session.
-      </p>
-
+      <p class="small-label">Update your account password using your signed-in session.</p>
       <form id="passwordForm">
         <div class="form-group">
           <label for="newPassword">New Password</label>
-          <input id="newPassword" type="password"
-            minlength="8" placeholder="At least 8 characters" required>
+          <input id="newPassword" type="password" minlength="8" required autocomplete="new-password">
         </div>
         <div class="form-group">
           <label for="confirmPassword">Confirm New Password</label>
-          <input id="confirmPassword" type="password"
-            minlength="8" placeholder="Confirm new password" required>
+          <input id="confirmPassword" type="password" minlength="8" required autocomplete="new-password">
         </div>
         <button class="btn" type="submit">Update Password</button>
       </form>
-
-      <div class="message" id="passwordMessage" role="alert"></div>
+      <div class="message" id="passwordMessage" role="status"></div>
     </div>
 
     <div class="panel">
       <h3>Preferences</h3>
-      <div class="info-row">
-        <span>Display currency</span>
-        <strong>USD ($)</strong>
-      </div>
-      <div class="info-row">
-        <span>Portal language</span>
-        <strong>English</strong>
-      </div>
-      <p class="small-label">
-        Preference changes are not currently connected to a saved settings service.
-      </p>
+      <div class="info-row"><span>Display currency</span><strong>USD ($)</strong></div>
+      <div class="info-row"><span>Portal language</span><strong>English</strong></div>
+      <p class="small-label">Preference changes are not currently connected to a saved settings service.</p>
     </div>
 
     <div class="panel">
       <h3>Card Controls</h3>
-      <p class="small-label">
-        Card controls will become available when a real card provider is connected.
-      </p>
+      <p class="small-label">Card controls will become available when a real card provider is connected.</p>
       <span class="status">NOT CONNECTED</span>
     </div>
   </div>
@@ -579,15 +502,9 @@ footer {
   <h2 class="section-title">Customer Support</h2>
   <div class="panel">
     <h3>How can we help?</h3>
-    <p class="small-label">
-      Contact support for questions about your account, card requests,
-      or unavailable services.
-    </p>
+    <p class="small-label">Contact support for questions about your account, card requests, or unavailable services.</p>
     <p><strong>Horsefulbanksupport@gmail.com</strong></p>
-    <a class="btn"
-      href="mailto:Horsefulbanksupport@gmail.com?subject=Horseful%20Bank%20Customer%20Support">
-      Contact Support
-    </a>
+    <a class="btn" href="mailto:Horsefulbanksupport@gmail.com?subject=Horseful%20Bank%20Customer%20Support">Contact Support</a>
   </div>
 </section>
 
@@ -595,16 +512,24 @@ footer {
 </main>
 
 <script>
-const SUPABASE_URL =
-"https://ovjanlxvuwgyhdmfxhkr.supabase.co";
+const SUPABASE_URL = "https://ovjanlxvuwgyhdmfxhkr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_W74AGKJJxiijURyXno3HeQ_LFgoNybw";
 
-const SUPABASE_KEY =
-"sb_publishable_W74AGKJJxiijURyXno3HeQ_LFgoNybw";
+const EMAILJS_PUBLIC_KEY = "eI6XtdqRiG7IM84tk";
+const EMAILJS_SERVICE_ID = "service_ifpnqxl";
+const EMAILJS_TEMPLATE_ID = "template_b5tx0el";
 
-const client = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+emailjs.init({
+  publicKey: EMAILJS_PUBLIC_KEY
+});
+
+function showMessage(element, text, success = false) {
+  element.textContent = text;
+  element.classList.toggle("success", success);
+  element.style.display = "block";
+}
 
 async function loadDashboard() {
   const {data,error} = await client.auth.getUser();
@@ -624,8 +549,6 @@ async function loadDashboard() {
   document.getElementById("accountEmail").textContent = email;
   document.getElementById("settingsName").textContent = name;
   document.getElementById("settingsEmail").textContent = email;
-
-  // Pre-fill card request details from the signed-in profile.
   document.getElementById("orderName").value = name;
   document.getElementById("orderEmail").value = email;
 
@@ -639,399 +562,111 @@ async function loadDashboard() {
   document.getElementById("avatar").textContent = initials || "C";
 }
 
-// Show the extra description field when Other is selected.
-document.getElementById("cardType").addEventListener(
-  "change",
-  function() {
-    const isOther = this.value.startsWith("Other");
-    document.getElementById("otherCardGroup").style.display =
-      isOther ? "block" : "none";
+document.getElementById("cardType").addEventListener("change", function() {
+  const isOther = this.value === "Other";
+  document.getElementById("otherCardGroup").style.display = isOther ? "block" : "none";
+  document.getElementById("otherCard").required = isOther;
+});
 
-    document.getElementById("otherCard").required = isOther;
+document.getElementById("cardOrderForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const form = this;
+  const button = document.getElementById("cardSubmitBtn");
+  const message = document.getElementById("cardOrderMessage");
+
+  if (!form.reportValidity()) return;
+
+  const name = document.getElementById("orderName").value.trim();
+  const address = document.getElementById("orderAddress").value.trim();
+  const email = document.getElementById("orderEmail").value.trim();
+  const cardType = document.getElementById("cardType").value;
+  const otherCard = document.getElementById("otherCard").value.trim();
+
+  if (!document.getElementById("cardConsent").checked) {
+    showMessage(message, "Please confirm your consent before submitting.");
+    return;
   }
-);
 
-// Prepare the card request email.
-document.getElementById("cardOrderForm").addEventListener(
-  "submit",
-  function(event) {
-    event.preventDefault();
-
-    const name = document.getElementById("orderName").value.trim();
-    const address = document.getElementById("orderAddress").value.trim();
-    const email = document.getElementById("orderEmail").value.trim();
-    const cardType = document.getElementById("cardType").value;
-    const otherCard = document.getElementById("otherCard").value.trim();
-    const message = document.getElementById("cardOrderMessage");
-
-    if (!name || !address || !email || !cardType) {
-      message.style.display = "block";
-      message.textContent = "Please complete all required fields.";
-      return;
-    }
-
-    if (cardType.startsWith("Other") && !otherCard) {
-      message.style.display = "block";
-      message.textContent = "Please describe your card request.";
-      return;
-    }
-
-    const selectedCard = cardType.startsWith("Other")
-      ? "Other: " + otherCard
-      : cardType;
-
-    const subject = "Horseful Bank Debit Card Request";
-
-    const body =
-`Hello Horseful Bank Support,
-
-I would like to submit a debit card request.
-
-Account holder name: ${name}
-House address: ${address}
-Email address: ${email}
-Requested card type: ${selectedCard}
-
-I understand that this is a request only and that any card issuance is subject to verification and approval by an authorized card issuer.
-
-Thank you.`;
-
-    const mailto =
-      "mailto:Horsefulbanksupport@gmail.com" +
-      "?subject=" + encodeURIComponent(subject) +
-      "&body=" + encodeURIComponent(body);
-
-    message.style.display = "block";
-    message.textContent =
-      "Your email application should open with your request prepared. Please review the details and press Send.";
-
-    window.location.href = mailto;
-  }
-);
-
-document.getElementById("logoutBtn").addEventListener(
-  "click",
-  async function(event) {
-    event.preventDefault();
-
-    const {error} = await client.auth.signOut();
-
-    if (error) {
-      alert("Unable to log out. Please try again.");
-      return;
-    }
-
-    window.location.href = "index.html";
-  }
-);
-
-document.getElementById("wireForm").addEventListener(
-  "submit",
-  function(event) {
-    event.preventDefault();
-
-    const message = document.getElementById("wireMessage");
-    message.style.display = "block";
-
-    message.scrollIntoView({
-      behavior:"smooth",
-      block:"center"
-    });
-  }
-);
-
-document.getElementById("passwordForm").addEventListener(
-  "submit",
-  async function(event) {
-    event.preventDefault();
-
-    const message = document.getElementById("passwordMessage");
-    const password = document.getElementById("newPassword").value;
-    const confirm = document.getElementById("confirmPas>U.S. Bank</option>
-                <option>PNC Bank</option>
-                <option>Truist Bank</option>
-                <option>Capital One</option>
-                <option>TD Bank</option>
-                <option>Fifth Third Bank</option>
-                <option>Regions Bank</option>
-                <option>Ally Bank</option>
-                <option>SoFi Bank</option>
-                <option>Tucson Federal Credit Union (TFCU)</option>
-              </optgroup>
-
-              <optgroup label="Other Financial Services">
-                <option>Chime</option>
-                <option>Cash App</option>
-              </optgroup>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="recipientName">Recipient / Account Name</label>
-            <input id="recipientName" type="text"
-                   placeholder="Enter recipient name" required>
-          </div>
-
-          <div class="form-group">
-            <label for="transferAmount">Requested Amount (USD)</label>
-            <input id="transferAmount" type="number"
-                   min="1" step="0.01"
-                   placeholder="Enter amount" required>
-          </div>
-
-          <div class="form-group">
-            <label for="transferPurpose">Purpose of Transfer</label>
-            <input id="transferPurpose" type="text"
-                   placeholder="Enter transfer purpose" required>
-          </div>
-
-          <button class="btn" type="submit">Send Request</button>
-        </form>
-
-        <div class="message" id="wireMessage" role="alert">
-          <strong>✕ Wire transfer unavailable</strong><br>
-          Wire transfers are currently unavailable. No transfer has been
-          attempted or submitted, and no funds have been moved.
-          Please contact Horseful Bank Support at
-          <a href="mailto:Horsefulbanksupport@gmail.com">
-            Horsefulbanksupport@gmail.com
-          </a>.
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="transactions">
-      <h2 class="section-title">Transaction History</h2>
-
-      <div class="panel">
-        <p style="font-weight:bold">No verified transactions available.</p>
-        <p class="small-label">
-          Transaction history will only be displayed when connected to a
-          verified financial service provider.
-        </p>
-      </div>
-    </section>
-
-    <section class="section" id="settings">
-      <h2 class="section-title">Account Settings</h2>
-
-      <div class="grid">
-
-        <div class="panel">
-          <h3>Personal Profile</h3>
-
-          <div class="info-row">
-            <span>Full name</span>
-            <strong id="settingsName">Customer</strong>
-          </div>
-
-          <div class="info-row">
-            <span>Registered email</span>
-            <strong id="settingsEmail">—</strong>
-          </div>
-
-          <p class="small-label">
-            Email address changes require support approval.
-          </p>
-        </div>
-
-        <div class="panel">
-          <h3>Security</h3>
-
-          <p class="small-label">
-            Update your account password using your signed-in session.
-          </p>
-
-          <form id="passwordForm">
-            <div class="form-group">
-              <label for="newPassword">New Password</label>
-              <input id="newPassword" type="password"
-                     minlength="8"
-                     placeholder="At least 8 characters" required>
-            </div>
-
-            <div class="form-group">
-              <label for="confirmPassword">Confirm New Password</label>
-              <input id="confirmPassword" type="password"
-                     minlength="8"
-                     placeholder="Confirm new password" required>
-            </div>
-
-            <button class="btn" type="submit">Update Password</button>
-          </form>
-
-          <div class="message" id="passwordMessage" role="alert"></div>
-        </div>
-
-        <div class="panel">
-          <h3>Preferences</h3>
-
-          <div class="info-row">
-            <span>Display currency</span>
-            <strong>USD ($)</strong>
-          </div>
-
-          <div class="info-row">
-            <span>Portal language</span>
-            <strong>English</strong>
-          </div>
-
-          <p class="small-label">
-            Preference changes are not currently connected to a saved settings service.
-          </p>
-        </div>
-
-        <div class="panel">
-          <h3>Card Controls</h3>
-
-          <p class="small-label">
-            Card controls will become available when a real card provider is connected.
-          </p>
-
-          <span class="status">NOT CONNECTED</span>
-        </div>
-
-      </div>
-    </section>
-
-    <section class="section" id="support">
-      <h2 class="section-title">Customer Support</h2>
-
-      <div class="panel">
-        <h3>How can we help?</h3>
-
-        <p class="small-label">
-          Contact Horseful Bank Support for questions about your account,
-          card activation or unavailable services.
-        </p>
-
-        <p><strong>Horsefulbanksupport@gmail.com</strong></p>
-
-        <a class="btn"
-           href="mailto:Horsefulbanksupport@gmail.com?subject=Horseful%20Bank%20Customer%20Support">
-          Contact Support
-        </a>
-      </div>
-    </section>
-
-    <footer>
-      Horseful Bank Customer Portal
-    </footer>
-
-  </main>
-
-  <script>
-    const SUPABASE_URL = "https://ovjanlxvuwgyhdmfxhkr.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_W74AGKJJxiijURyXno3HeQ_LFgoNybw";
-
-    const client = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
-
-    async function loadDashboard() {
-      const { data, error } = await client.auth.getUser();
-
-      if (error || !data.user) {
-        window.location.href = "index.html";
-        return;
-      }
-
-      const user = data.user;
-      const name = user.user_metadata?.full_name || "Customer";
-      const email = user.email || "";
-
-      document.getElementById("customerName").textContent = name;
-      document.getElementById("customerEmail").textContent = email;
-      document.getElementById("accountName").textContent = name;
-      document.getElementById("accountEmail").textContent = email;
-      document.getElementById("settingsName").textContent = name;
-      document.getElementById("settingsEmail").textContent = email;
-
-      const initials = name
-        .trim()
-        .split(/\s+/)
-        .map(part => part[0])
-        .join("")
-        .substring(0, 2)
-        .toUpperCase();
-
-      document.getElementById("avatar").textContent = initials || "C";
-    }
-
-    document.getElementById("logoutBtn").addEventListener(
-      "click",
-      async function(event) {
-        event.preventDefault();
-
-        const { error } = await client.auth.signOut();
-
-        if (error) {
-          alert("Unable to log out. Please try again.");
-          return;
-        }
-
-        window.location.href = "index.html";
+  const selectedCard = cardType === "Other"
+    ? "Other: " + otherCard
+    : cardType;
+
+  button.disabled = true;
+  button.textContent = "SENDING REQUEST...";
+
+  try {
+    await emailjs.send(
+      EMAILJS_SERVICE_ID,
+      EMAILJS_TEMPLATE_ID,
+      {
+        account_name: name,
+        customer_email: email,
+        house_address: address,
+        card_type: selectedCard,
+        other_details: cardType === "Other" ? otherCard : "None"
       }
     );
 
-    document.getElementById("wireForm").addEventListener(
-      "submit",
-      function(event) {
-        event.preventDefault();
-
-        const message = document.getElementById("wireMessage");
-        message.style.display = "block";
-
-        message.scrollIntoView({
-          behavior: "smooth",
-          block: "center"
-        });
-      }
+    showMessage(
+      message,
+      "Your card request email has been sent successfully to the support team. This confirms receipt of the request only, not card approval or issuance.",
+      true
     );
 
-    document.getElementById("passwordForm").addEventListener(
-      "submit",
-      async function(event) {
-        event.preventDefault();
+    form.reset();
+    document.getElementById("otherCardGroup").style.display = "none";
+    document.getElementById("otherCard").required = false;
 
-        const message = document.getElementById("passwordMessage");
-        const password = document.getElementById("newPassword").value;
-        const confirm = document.getElementById("confirmPassword").value;
-
-        message.style.display = "block";
-
-        if (password.length < 8) {
-          message.textContent =
-            "Your password must contain at least 8 characters.";
-          return;
-        }
-
-        if (password !== confirm) {
-          message.textContent = "The passwords do not match.";
-          return;
-        }
-
-        const { error } = await client.auth.updateUser({
-          password: password
-        });
-
-        if (error) {
-          message.textContent =
-            "Password update failed: " + error.message;
-          return;
-        }
-
-        message.textContent =
-          "Your password has been updated successfully.";
-
-        document.getElementById("passwordForm").reset();
-      }
+  } catch (error) {
+    console.error("EmailJS error:", error);
+    showMessage(
+      message,
+      "We couldn't send your request. Please try again later or contact Horsefulbanksupport@gmail.com."
     );
+  } finally {
+    button.disabled = false;
+    button.textContent = "SUBMIT CARD REQUEST";
+  }
+});
 
-    loadDashboard();
-  </script>
+document.getElementById("logoutBtn").addEventListener("click", async function(event) {
+  event.preventDefault();
+  const {error} = await client.auth.signOut();
 
-</body>
-              </html>
-  
+  if (error) {
+    alert("Unable to log out. Please try again.");
+    return;
+  }
+
+  window.location.href = "index.html";
+});
+
+document.getElementById("wireForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+  const message = document.getElementById("wireMessage");
+  message.style.display = "block";
+  message.scrollIntoView({behavior:"smooth",block:"center"});
+});
+
+document.getElementById("passwordForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const message = document.getElementById("passwordMessage");
+  const password = document.getElementById("newPassword").value;
+  const confirm = document.getElementById("confirmPassword").value;
+
+  if (password.length < 8) {
+    showMessage(message, "Your password must contain at least 8 characters.");
+    return;
+  }
+
+  if (password !== confirm) {
+    showMessage(message, "The passwords do not match.");
+    return;
+  }
+
+  const {error} = await client.auth.updateUser({password});
+
+  if (error) {
+    showMessage(message, "Password update failed: " + error.messag
